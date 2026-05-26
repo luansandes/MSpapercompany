@@ -1,1 +1,2442 @@
-test
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Michael Scott Paper Company — Analytics Dashboard</title>
+  <meta name="description" content="Static parody B2B SaaS dashboard for Michael Scott Paper Company." />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    /* Art direction: enterprise analytics dashboard with dead-serious structure and increasingly ridiculous office-comedy content
+       Palette: restrained neutrals + teal accent, with data colors for charts
+       Typography: Satoshi for all UI — clean SaaS feel with strong weights for confidence
+       Density: balanced-to-dense for believable dashboard behavior */
+
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+
+      --color-bg: #f4f3ef;
+      --color-surface: #faf9f5;
+      --color-surface-2: #ffffff;
+      --color-surface-offset: #edeae3;
+      --color-surface-dynamic: #e3e0d9;
+      --color-divider: #dad6cf;
+      --color-border: #d2cec5;
+
+      --color-text: #201d18;
+      --color-text-muted: #6f6c67;
+      --color-text-faint: #9b9891;
+      --color-text-inverse: #fbfaf7;
+
+      --color-primary: #0d6d6f;
+      --color-primary-hover: #09595a;
+      --color-primary-active: #074548;
+      --color-primary-highlight: #d4e4e0;
+
+      --color-success: #437a22;
+      --color-warning: #ac6500;
+      --color-error: #a13544;
+      --color-blue: #006494;
+      --color-purple: #7a39bb;
+      --color-gold: #c58a00;
+      --color-orange: #d06a00;
+      --color-yellow: #cf9300;
+
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.25rem;
+      --radius-full: 9999px;
+
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+      --shadow-md: 0 8px 20px oklch(0.2 0.01 80 / 0.09);
+      --shadow-lg: 0 18px 40px oklch(0.2 0.01 80 / 0.13);
+
+      --content-wide: 1280px;
+
+      --font-body: "Satoshi", Inter, sans-serif;
+      --font-display: "Satoshi", Inter, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #121315;
+      --color-surface: #17191c;
+      --color-surface-2: #1c2025;
+      --color-surface-offset: #20242a;
+      --color-surface-dynamic: #292e35;
+      --color-divider: #2b3037;
+      --color-border: #353b44;
+
+      --color-text: #e8e7e3;
+      --color-text-muted: #aba8a1;
+      --color-text-faint: #77756f;
+      --color-text-inverse: #151618;
+
+      --color-primary: #58a1aa;
+      --color-primary-hover: #6fb4bc;
+      --color-primary-active: #3e858d;
+      --color-primary-highlight: #233135;
+
+      --color-success: #72b24f;
+      --color-warning: #e0a545;
+      --color-error: #dd6974;
+      --color-blue: #6ca8dc;
+      --color-purple: #b082e7;
+      --color-gold: #efbc4e;
+      --color-orange: #f39a4b;
+      --color-yellow: #efc95b;
+
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.25);
+      --shadow-md: 0 8px 20px oklch(0 0 0 / 0.34);
+      --shadow-lg: 0 18px 40px oklch(0 0 0 / 0.42);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --color-bg: #121315;
+        --color-surface: #17191c;
+        --color-surface-2: #1c2025;
+        --color-surface-offset: #20242a;
+        --color-surface-dynamic: #292e35;
+        --color-divider: #2b3037;
+        --color-border: #353b44;
+        --color-text: #e8e7e3;
+        --color-text-muted: #aba8a1;
+        --color-text-faint: #77756f;
+        --color-text-inverse: #151618;
+        --color-primary: #58a1aa;
+        --color-primary-hover: #6fb4bc;
+        --color-primary-active: #3e858d;
+        --color-primary-highlight: #233135;
+        --color-success: #72b24f;
+        --color-warning: #e0a545;
+        --color-error: #dd6974;
+        --color-blue: #6ca8dc;
+        --color-purple: #b082e7;
+        --color-gold: #efbc4e;
+        --color-orange: #f39a4b;
+        --color-yellow: #efc95b;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      -moz-text-size-adjust: none;
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100dvh;
+      line-height: 1.5;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background:
+        radial-gradient(circle at top right, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent 30%),
+        radial-gradient(circle at bottom left, color-mix(in oklab, var(--color-purple) 8%, transparent), transparent 25%),
+        var(--color-bg);
+    }
+
+    img, picture, video, canvas, svg { display: block; max-width: 100%; height: auto; }
+    input, button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    table { border-collapse: collapse; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    ::selection {
+      background: color-mix(in oklab, var(--color-primary) 28%, transparent);
+      color: var(--color-text);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -3rem;
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface-2);
+      color: var(--color-text);
+      border: 1px solid color-mix(in oklab, var(--color-text) 12%, transparent);
+      border-radius: var(--radius-md);
+      z-index: 50;
+    }
+
+    .skip-link:focus {
+      top: var(--space-4);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 17.5rem 1fr;
+      grid-template-rows: auto 1fr;
+      height: 100dvh;
+    }
+
+    .sidebar {
+      grid-row: 1 / -1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: color-mix(in oklab, var(--color-surface) 86%, var(--color-bg));
+      border-right: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      padding: var(--space-6) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .header {
+      grid-column: 2;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-5) var(--space-6);
+      background: color-mix(in oklab, var(--color-bg) 80%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+    }
+
+    .main {
+      grid-column: 2;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-mark {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--color-primary), color-mix(in oklab, var(--color-primary) 70%, var(--color-blue)));
+      color: white;
+      box-shadow: var(--shadow-md);
+      padding: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .brand-copy h1 {
+      font-size: var(--text-sm);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-copy p {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+    }
+
+    .nav-section {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .nav-title {
+      color: var(--color-text-faint);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 0 var(--space-3);
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 2.75rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: background var(--transition-interactive), color var(--transition-interactive), transform var(--transition-interactive);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface-offset));
+      color: var(--color-text);
+      transform: translateX(2px);
+    }
+
+    .nav-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: var(--radius-full);
+      background: currentColor;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    .sidebar-card {
+      background: color-mix(in oklab, var(--color-surface-2) 65%, transparent);
+      border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-card h2 {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+
+    .sidebar-card p {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-4);
+    }
+
+    .button,
+    .icon-button,
+    .filter-select,
+    .segment-pill {
+      transition:
+        color var(--transition-interactive),
+        background var(--transition-interactive),
+        border-color var(--transition-interactive),
+        box-shadow var(--transition-interactive),
+        transform var(--transition-interactive);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 2.75rem;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .button.primary {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .button.primary:hover {
+      background: var(--color-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .button.ghost {
+      border-color: color-mix(in oklab, var(--color-text) 12%, transparent);
+      background: color-mix(in oklab, var(--color-surface-2) 50%, transparent);
+      color: var(--color-text);
+    }
+
+    .button.ghost:hover,
+    .icon-button:hover {
+      background: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface-offset));
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .header-title {
+      min-width: 0;
+    }
+
+    .header-title h2 {
+      font-size: var(--text-xl);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .header-title p {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-top: var(--space-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-button {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in oklab, var(--color-text) 12%, transparent);
+      background: color-mix(in oklab, var(--color-surface-2) 50%, transparent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text);
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 2.25rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      background: color-mix(in oklab, var(--color-success) 12%, var(--color-surface-offset));
+      color: var(--color-text);
+      border: 1px solid color-mix(in oklab, var(--color-success) 24%, transparent);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: var(--radius-full);
+      background: var(--color-success);
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 40%, transparent);
+      animation: pulse 2.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 45%, transparent); }
+      70% { box-shadow: 0 0 0 0.65rem color-mix(in oklab, var(--color-success) 0%, transparent); }
+      100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 0%, transparent); }
+    }
+
+    .container {
+      max-width: var(--content-wide);
+      margin-inline: auto;
+      display: grid;
+      gap: var(--space-6);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.95fr);
+      gap: var(--space-6);
+      align-items: stretch;
+    }
+
+    .panel {
+      background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+      border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-main {
+      padding: var(--space-6);
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(145deg, color-mix(in oklab, var(--color-primary) 14%, var(--color-surface-2)), var(--color-surface));
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      inset: auto -8% -22% auto;
+      width: 13rem;
+      height: 13rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in oklab, var(--color-gold) 22%, transparent), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 2rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-full);
+      background: color-mix(in oklab, var(--color-primary) 13%, var(--color-surface-offset));
+      color: var(--color-text);
+      font-size: var(--text-xs);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: var(--space-4);
+    }
+
+    .hero-main h3 {
+      font-size: var(--text-xl);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      margin-bottom: var(--space-3);
+    }
+
+    .hero-main p {
+      color: var(--color-text-muted);
+      max-width: 64ch;
+      margin-bottom: var(--space-6);
+    }
+
+    .hero-notes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .mini-note {
+      background: color-mix(in oklab, var(--color-surface-2) 75%, transparent);
+      border: 1px solid color-mix(in oklab, var(--color-text) 9%, transparent);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+    }
+
+    .mini-note span {
+      display: block;
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-2);
+    }
+
+    .mini-note strong {
+      display: block;
+      font-size: var(--text-base);
+      font-weight: 800;
+    }
+
+    .hero-side {
+      padding: var(--space-6);
+      display: grid;
+      gap: var(--space-4);
+      align-content: start;
+    }
+
+    .hero-side h3 {
+      font-size: var(--text-lg);
+      font-weight: 800;
+      margin-bottom: var(--space-2);
+    }
+
+    .hero-side p {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-4);
+    }
+
+    .threat-meter {
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: var(--text-sm);
+    }
+
+    .meter-bar {
+      grid-column: 1 / -1;
+      height: 0.7rem;
+      border-radius: var(--radius-full);
+      background: color-mix(in oklab, var(--color-text) 8%, transparent);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-gold), var(--color-error));
+      width: 72%;
+      transition: width 340ms var(--transition-interactive);
+    }
+
+    .filters {
+      padding: var(--space-5);
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .section-head h3 {
+      font-size: var(--text-lg);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      max-width: 62ch;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .filter-field {
+      display: grid;
+      gap: var(--space-2);
+    }
+
+    .filter-field label {
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-text-faint);
+      font-weight: 700;
+    }
+
+    .filter-select {
+      min-height: 3rem;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid color-mix(in oklab, var(--color-text) 12%, transparent);
+      background: color-mix(in oklab, var(--color-surface-2) 65%, transparent);
+      color: var(--color-text);
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+        linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 1.15rem) calc(50% - 0.15rem),
+        calc(100% - 0.8rem) calc(50% - 0.15rem);
+      background-size: 0.4rem 0.4rem, 0.4rem 0.4rem;
+      background-repeat: no-repeat;
+    }
+
+    .filter-select:hover,
+    .segment-pill:hover {
+      border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+    }
+
+    .segment-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .segment-pill {
+      min-height: 2.5rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-full);
+      border: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+      background: color-mix(in oklab, var(--color-surface-2) 60%, transparent);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
+
+    .segment-pill.active {
+      background: color-mix(in oklab, var(--color-primary) 15%, var(--color-surface-offset));
+      color: var(--color-text);
+      border-color: color-mix(in oklab, var(--color-primary) 34%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 12%, transparent);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .meta-copy {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .kpi-card {
+      position: relative;
+      padding: var(--space-5);
+      overflow: hidden;
+      content-visibility: auto;
+      contain-intrinsic-size: 0 220px;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, transparent), transparent 45%);
+      pointer-events: none;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+
+    .kpi-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+      margin-bottom: var(--space-2);
+    }
+
+    .kpi-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      max-width: 22ch;
+    }
+
+    .kpi-badge {
+      min-width: 2.25rem;
+      height: 2.25rem;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-md);
+      background: color-mix(in oklab, var(--accent) 16%, var(--color-surface-2));
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+
+    .kpi-value {
+      font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums lining-nums;
+      margin-bottom: var(--space-3);
+    }
+
+    .kpi-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      font-weight: 800;
+      color: var(--color-text-muted);
+    }
+
+    .delta .arrow {
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      background: color-mix(in oklab, var(--delta-color) 14%, transparent);
+      color: var(--delta-color);
+    }
+
+    .microcopy {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      max-width: 24ch;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: var(--space-4);
+    }
+
+    .chart-card,
+    .table-card,
+    .insight-card {
+      padding: var(--space-5);
+      content-visibility: auto;
+      contain-intrinsic-size: 0 280px;
+    }
+
+    .chart-head,
+    .table-head,
+    .insight-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+    }
+
+    .chart-head h3,
+    .table-head h3,
+    .insight-head h3 {
+      font-size: var(--text-lg);
+      font-weight: 800;
+      margin-bottom: var(--space-1);
+    }
+
+    .chart-head p,
+    .table-head p,
+    .insight-head p {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 18rem;
+    }
+
+    .canvas-wrap.tall {
+      min-height: 22rem;
+    }
+
+    .canvas-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .insight-item {
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      background: color-mix(in oklab, var(--color-surface-offset) 78%, transparent);
+      border: 1px solid color-mix(in oklab, var(--color-text) 9%, transparent);
+    }
+
+    .insight-item .small {
+      color: var(--color-text-faint);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: var(--space-2);
+      font-weight: 700;
+    }
+
+    .insight-item .big {
+      font-size: var(--text-lg);
+      font-weight: 900;
+      margin-bottom: var(--space-2);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .insight-item p {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid color-mix(in oklab, var(--color-text) 8%, transparent);
+      background: color-mix(in oklab, var(--color-surface-2) 48%, transparent);
+    }
+
+    table {
+      min-width: 56rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: color-mix(in oklab, var(--color-surface-offset) 86%, transparent);
+      color: var(--color-text-faint);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid color-mix(in oklab, var(--color-text) 8%, transparent);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: var(--space-4);
+      border-bottom: 1px solid color-mix(in oklab, var(--color-text) 7%, transparent);
+      font-size: var(--text-sm);
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .company-cell strong,
+    .table-number {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .company-cell small,
+    .subtle {
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      display: block;
+      margin-top: var(--space-1);
+    }
+
+    .risk-tag,
+    .dept-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.9rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .risk-low {
+      background: color-mix(in oklab, var(--color-success) 12%, transparent);
+      color: var(--color-success);
+    }
+
+    .risk-med {
+      background: color-mix(in oklab, var(--color-warning) 14%, transparent);
+      color: var(--color-warning);
+    }
+
+    .risk-high {
+      background: color-mix(in oklab, var(--color-error) 15%, transparent);
+      color: var(--color-error);
+    }
+
+    .dept-pill {
+      background: color-mix(in oklab, var(--color-blue) 12%, transparent);
+      color: var(--color-blue);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      padding: var(--space-5) var(--space-6) var(--space-8);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+
+    .footer strong {
+      color: var(--color-text);
+    }
+
+    .tooltip {
+      position: relative;
+    }
+
+    .tooltip[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 0.65rem);
+      transform: translateX(-50%) translateY(0.2rem);
+      min-width: 12rem;
+      max-width: 18rem;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      background: color-mix(in oklab, var(--color-surface-2) 94%, var(--color-bg));
+      border: 1px solid color-mix(in oklab, var(--color-text) 12%, transparent);
+      box-shadow: var(--shadow-md);
+      color: var(--color-text);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1.4;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-interactive), transform var(--transition-interactive);
+      z-index: 20;
+    }
+
+    .tooltip:hover::after,
+    .tooltip:focus-visible::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .drawer-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard {
+        grid-template-columns: 5.5rem 1fr;
+      }
+
+      .brand-copy,
+      .nav-link span,
+      .sidebar-card p,
+      .sidebar-card .button,
+      .nav-title {
+        display: none;
+      }
+
+      .sidebar {
+        align-items: center;
+        padding-inline: var(--space-3);
+      }
+
+      .nav-link {
+        justify-content: center;
+        width: 100%;
+        padding: 0;
+      }
+
+      .brand {
+        justify-content: center;
+      }
+
+      .sidebar-card {
+        width: 100%;
+        padding: var(--space-3);
+      }
+
+      .sidebar-card h2 {
+        font-size: var(--text-xs);
+        text-align: center;
+      }
+
+      .button {
+        width: 100%;
+        padding-inline: 0;
+      }
+
+      .hero,
+      .chart-grid,
+      .insight-grid,
+      .filter-grid,
+      .kpi-grid,
+      .hero-notes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      html, body {
+        overflow: auto;
+      }
+
+      .dashboard {
+        display: block;
+        height: auto;
+        min-height: 100dvh;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(20rem, 86vw);
+        transform: translateX(-102%);
+        transition: transform var(--transition-interactive);
+        z-index: 40;
+        padding: var(--space-6);
+      }
+
+      body.nav-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(2px);
+        z-index: 30;
+      }
+
+      body.nav-open .drawer-backdrop {
+        display: block;
+      }
+
+      .mobile-menu {
+        display: inline-flex;
+      }
+
+      .header {
+        position: sticky;
+        top: 0;
+        padding: var(--space-4);
+      }
+
+      .main {
+        overflow: visible;
+        padding: var(--space-4);
+      }
+
+      .kpi-grid,
+      .chart-grid,
+      .insight-grid,
+      .filter-grid,
+      .hero-notes {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions .status-chip {
+        display: none;
+      }
+
+      .header-title p {
+        white-space: normal;
+      }
+
+      .footer {
+        padding-inline: var(--space-4);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .header-actions {
+        gap: var(--space-2);
+      }
+
+      .hero-main,
+      .hero-side,
+      .filters,
+      .kpi-card,
+      .chart-card,
+      .table-card,
+      .insight-card {
+        padding: var(--space-4);
+      }
+
+      .header-title h2 {
+        font-size: clamp(1.35rem, 1.15rem + 1.8vw, 1.85rem);
+      }
+
+      .mini-note strong,
+      .insight-item .big {
+        font-size: var(--text-base);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+  <div class="dashboard">
+    <aside class="sidebar" aria-label="Primary">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" aria-label="Michael Scott Paper Company logo">
+            <rect x="9" y="8" width="30" height="46" rx="6" stroke="currentColor" stroke-width="4"></rect>
+            <path d="M39 18h9c4.418 0 8 3.582 8 8v20c0 4.418-3.582 8-8 8H24" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+            <path d="M17 20h14M17 30h18M17 40h11" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Michael Scott Paper Company</h1>
+          <p>Enterprise paper intelligence, somehow</p>
+        </div>
+      </div>
+
+      <nav class="nav-section" aria-label="Dashboard sections">
+        <div class="nav-title">Workspace</div>
+        <a class="nav-link active" href="#overview"><span class="nav-dot"></span><span>Overview</span></a>
+        <a class="nav-link" href="#engagement"><span class="nav-dot"></span><span>Engagement</span></a>
+        <a class="nav-link" href="#journey"><span class="nav-dot"></span><span>Customer Journey</span></a>
+        <a class="nav-link" href="#communication"><span class="nav-dot"></span><span>Communication</span></a>
+        <a class="nav-link" href="#retention"><span class="nav-dot"></span><span>Retention</span></a>
+        <a class="nav-link" href="#parody"><span class="nav-dot"></span><span>Paper Drama</span></a>
+      </nav>
+
+      <div class="nav-section">
+        <div class="nav-title">Operational moods</div>
+        <a class="nav-link" href="#overview"><span class="nav-dot"></span><span>Supply stability</span></a>
+        <a class="nav-link" href="#parody"><span class="nav-dot"></span><span>Toner alarms</span></a>
+        <a class="nav-link" href="#retention"><span class="nav-dot"></span><span>At-risk accounts</span></a>
+      </div>
+
+      <div class="sidebar-card">
+        <h2>Printer 4 status</h2>
+        <p>Emotionally unavailable, but still technically online.</p>
+        <button class="button primary" id="panicButton" type="button">Escalate calmly</button>
+      </div>
+    </aside>
+
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-button mobile-menu" id="menuButton" type="button" aria-label="Open navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+
+        <div class="header-title">
+          <h2>Revenue-adjacent paper intelligence</h2>
+          <p id="headerSubline">Updated just now · Supply chain stability: somehow okay · The copier remains legally ambiguous</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-chip" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="statusChipText">Threat level: monitored confidence</span>
+        </div>
+
+        <button class="icon-button tooltip" type="button" id="refreshButton" data-tip="Simulates a highly strategic refresh of fake data." aria-label="Refresh dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"></path>
+          </svg>
+        </button>
+
+        <button class="icon-button tooltip" type="button" id="themeToggle" data-theme-toggle data-tip="Switch between bright office lighting and dramatic fluorescent despair." aria-label="Switch theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button class="button ghost" type="button" id="exportButton">Export confidence</button>
+      </div>
+    </header>
+
+    <main class="main" id="main-content">
+      <div class="container">
+        <section class="hero" id="overview">
+          <div class="hero-main panel">
+            <div class="eyebrow">Quarterly briefing</div>
+            <h3>Paper operations are up, morale is volatile, and one branch has begun hoarding legal pads like currency.</h3>
+            <p>
+              Welcome to the Michael Scott Paper Company command center: a deeply professional analytics experience for tracking customer engagement, printer-related tension, and other mission-critical indicators no procurement team actually requested.
+            </p>
+
+            <div class="hero-notes">
+              <div class="mini-note">
+                <span>Conference room paper theft suspected</span>
+                <strong id="theftStat">3 credible incidents</strong>
+              </div>
+              <div class="mini-note">
+                <span>Most dramatic department</span>
+                <strong id="dramaticDept">HR, again</strong>
+              </div>
+              <div class="mini-note">
+                <span>Gold medalist in wasteful printing</span>
+                <strong id="wastefulDept">Regional Sales</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-side panel">
+            <div>
+              <h3>Threat level: overdue purchase order</h3>
+              <p id="threatNarrative">Current situation: medium-high urgency with elevated hallway whispering.</p>
+            </div>
+
+            <div class="threat-meter">
+              <div class="meter-row">
+                <span>Office suspense</span>
+                <strong id="officeSuspenseValue">72%</strong>
+              </div>
+              <div class="meter-bar"><div class="meter-fill" id="threatMeter"></div></div>
+
+              <div class="meter-row">
+                <span>Morale after Free Paper Friday</span>
+                <strong id="moraleValue">8.4/10</strong>
+              </div>
+              <div class="meter-row">
+                <span>Printer 4 therapist availability</span>
+                <strong>Pending</strong>
+              </div>
+              <div class="meter-row">
+                <span>This department printed a memo about printing too many memos</span>
+                <strong id="memoDept">Finance</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="filters panel" aria-labelledby="filters-heading">
+          <div class="section-head">
+            <div>
+              <h3 id="filters-heading">Interactive filters</h3>
+              <p>Choose a date range, customer segment, and user cohort. The dashboard will confidently rearrange its fictional certainty.</p>
+            </div>
+            <div class="meta-copy" id="appliedFiltersText">Showing Mid-market · All cohorts · Last 90 days</div>
+          </div>
+
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="dateRange">Date range</label>
+              <select class="filter-select" id="dateRange">
+                <option value="30">Last 30 days</option>
+                <option value="90" selected>Last 90 days</option>
+                <option value="180">Last 180 days</option>
+                <option value="365">Last 365 days</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="customerSegment">Customer segment</label>
+              <select class="filter-select" id="customerSegment">
+                <option value="office-managers">Office managers</option>
+                <option value="mid-market" selected>Mid-market</option>
+                <option value="enterprise">Enterprise procurement</option>
+                <option value="chaotic">Chaotic branch offices</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="userCohort">User cohort</label>
+              <select class="filter-select" id="userCohort">
+                <option value="new">New users</option>
+                <option value="power">Power users</option>
+                <option value="skeptical" selected>Skeptical admins</option>
+                <option value="legacy">Legacy buyers</option>
+              </select>
+            </div>
+
+            <div class="filter-field">
+              <label for="region">Regional theater</label>
+              <select class="filter-select" id="region">
+                <option value="all" selected>All regions</option>
+                <option value="scranton">Scranton metro</option>
+                <option value="utica">Utica rivals</option>
+                <option value="northeast">Northeast hoarders</option>
+                <option value="remote">Remote offices with one printer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="segment-row" aria-label="Quick segment filters">
+              <button class="segment-pill active" type="button" data-quick="balanced">Balanced view</button>
+              <button class="segment-pill" type="button" data-quick="growth">Growth panic</button>
+              <button class="segment-pill" type="button" data-quick="retention">Retention rescue</button>
+              <button class="segment-pill" type="button" data-quick="drama">Office drama</button>
+            </div>
+            <div class="meta-copy" id="lastUpdated">Last updated: just now</div>
+          </div>
+        </section>
+
+        <section id="engagement">
+          <div class="section-head" style="margin-bottom: var(--space-4);">
+            <div>
+              <h3>Engagement metrics</h3>
+              <p>Serious product analytics for customers who absolutely needed a dashboard about paper usage intensity.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="engagementGrid"></div>
+        </section>
+
+        <section id="journey">
+          <div class="chart-grid">
+            <article class="chart-card panel">
+              <div class="chart-head">
+                <div>
+                  <h3>Customer journey</h3>
+                  <p>Activation rate, time-to-value, and milestone completion across the selected cohort.</p>
+                </div>
+                <div class="status-chip" style="background: color-mix(in oklab, var(--color-blue) 12%, var(--color-surface-offset)); border-color: color-mix(in oklab, var(--color-blue) 24%, transparent);">
+                  <span style="width:0.5rem;height:0.5rem;border-radius:9999px;background:var(--color-blue);display:inline-block;"></span>
+                  Friction mostly theatrical
+                </div>
+              </div>
+              <div class="canvas-wrap tall">
+                <canvas id="journeyChart" aria-label="Customer journey chart"></canvas>
+              </div>
+            </article>
+
+            <article class="insight-card panel">
+              <div class="insight-head">
+                <div>
+                  <h3>Journey notes</h3>
+                  <p>Because every funnel needs dramatic commentary.</p>
+                </div>
+              </div>
+
+              <div class="insight-grid">
+                <div class="insight-item">
+                  <div class="small">Activation rate</div>
+                  <div class="big" id="activationStat">74%</div>
+                  <p>Buyers reach their first “Aha, paper exists” moment quickly.</p>
+                </div>
+                <div class="insight-item">
+                  <div class="small">Time-to-value</div>
+                  <div class="big" id="ttvStat">5.8 days</div>
+                  <p>Still faster than waiting for Facilities to approve a toner order.</p>
+                </div>
+                <div class="insight-item">
+                  <div class="small">Milestone completion</div>
+                  <div class="big" id="milestoneStat">68%</div>
+                  <p>The final checklist step remains “stop overexplaining printer settings.”</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="communication">
+          <div class="chart-grid">
+            <article class="chart-card panel">
+              <div class="chart-head">
+                <div>
+                  <h3>Communication effectiveness</h3>
+                  <p>Email open rate, in-app CTR, and support ticket trends, plus threats to the copier by hour.</p>
+                </div>
+              </div>
+              <div class="canvas-wrap tall">
+                <canvas id="commsChart" aria-label="Communication chart"></canvas>
+              </div>
+            </article>
+
+            <article class="chart-card panel">
+              <div class="chart-head">
+                <div>
+                  <h3>Threats to the copier, by hour</h3>
+                  <p>Peak hostilities still occur shortly before lunch and right after budget meetings.</p>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="copierThreatChart" aria-label="Copier threats by hour chart"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="retention">
+          <div class="chart-grid">
+            <article class="chart-card panel">
+              <div class="chart-head">
+                <div>
+                  <h3>Retention signals</h3>
+                  <p>Engagement score, at-risk accounts, and recent activity drop indicators.</p>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="retentionChart" aria-label="Retention chart"></canvas>
+              </div>
+            </article>
+
+            <article class="insight-card panel">
+              <div class="insight-head">
+                <div>
+                  <h3>Retention watchlist</h3>
+                  <p>These accounts are one awkward toner shortage away from emailing a competitor.</p>
+                </div>
+              </div>
+
+              <div class="insight-grid">
+                <div class="insight-item">
+                  <div class="small">Engagement score</div>
+                  <div class="big" id="engagementScoreStat">81</div>
+                  <p>Healthy, but one onboarding webinar included a 14-slide stapler roadmap.</p>
+                </div>
+                <div class="insight-item">
+                  <div class="small">At-risk accounts</div>
+                  <div class="big" id="atRiskStat">14</div>
+                  <p>Mostly offices where printer jams are now part of local folklore.</p>
+                </div>
+                <div class="insight-item">
+                  <div class="small">Activity drop</div>
+                  <div class="big" id="dropStat">-11%</div>
+                  <p>Usage dipped after “mandatory paper excellence week.”</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="table-card panel" style="margin-top: var(--space-4);">
+            <div class="table-head">
+              <div>
+                <h3>Account retention table</h3>
+                <p>With all the seriousness of enterprise software and none of the emotional maturity.</p>
+              </div>
+              <div class="meta-copy">Showing 6 key accounts</div>
+            </div>
+
+            <div class="table-wrap">
+              <table aria-label="Retention accounts table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Segment</th>
+                    <th>Engagement</th>
+                    <th>At-risk</th>
+                    <th>Recent activity</th>
+                    <th>Most dramatic department</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="retentionTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="parody">
+          <div class="section-head" style="margin-bottom: var(--space-4);">
+            <div>
+              <h3>Parody metrics</h3>
+              <p>Absurd, overconfident office indicators presented with the visual dignity of a board meeting.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="parodyGrid"></div>
+        </section>
+
+        <footer class="footer">
+          <div>
+            <strong>Michael Scott Paper Company</strong> · Built for GitHub Pages · Static, fast, and emotionally overcommitted.
+          </div>
+          <div>Authors: Luan Carlos Amaral Sandes · Pedro Henrique Teixeira Queiroga</div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const body = document.body;
+      const themeToggle = document.getElementById('themeToggle');
+      const menuButton = document.getElementById('menuButton');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const refreshButton = document.getElementById('refreshButton');
+      const panicButton = document.getElementById('panicButton');
+      const exportButton = document.getElementById('exportButton');
+
+      const dateRange = document.getElementById('dateRange');
+      const customerSegment = document.getElementById('customerSegment');
+      const userCohort = document.getElementById('userCohort');
+      const region = document.getElementById('region');
+      const quickButtons = [...document.querySelectorAll('.segment-pill')];
+
+      const appliedFiltersText = document.getElementById('appliedFiltersText');
+      const lastUpdated = document.getElementById('lastUpdated');
+      const headerSubline = document.getElementById('headerSubline');
+      const statusChipText = document.getElementById('statusChipText');
+
+      const theftStat = document.getElementById('theftStat');
+      const dramaticDept = document.getElementById('dramaticDept');
+      const wastefulDept = document.getElementById('wastefulDept');
+      const threatNarrative = document.getElementById('threatNarrative');
+      const officeSuspenseValue = document.getElementById('officeSuspenseValue');
+      const moraleValue = document.getElementById('moraleValue');
+      const memoDept = document.getElementById('memoDept');
+      const threatMeter = document.getElementById('threatMeter');
+
+      const activationStat = document.getElementById('activationStat');
+      const ttvStat = document.getElementById('ttvStat');
+      const milestoneStat = document.getElementById('milestoneStat');
+      const engagementScoreStat = document.getElementById('engagementScoreStat');
+      const atRiskStat = document.getElementById('atRiskStat');
+      const dropStat = document.getElementById('dropStat');
+
+      const engagementGrid = document.getElementById('engagementGrid');
+      const parodyGrid = document.getElementById('parodyGrid');
+      const retentionTableBody = document.getElementById('retentionTableBody');
+
+      const state = {
+        theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+        quickMode: 'balanced',
+        seed: 1
+      };
+
+      root.setAttribute('data-theme', state.theme);
+      updateThemeIcon();
+
+      themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', state.theme);
+        updateThemeIcon();
+        if (chartsReady) {
+          updateCharts();
+        }
+      });
+
+      function updateThemeIcon() {
+        themeToggle.setAttribute('aria-label', `Switch to ${state.theme === 'dark' ? 'light' : 'dark'} mode`);
+        themeToggle.innerHTML = state.theme === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+
+      menuButton.addEventListener('click', () => body.classList.toggle('nav-open'));
+      drawerBackdrop.addEventListener('click', () => body.classList.remove('nav-open'));
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('.nav-link').forEach(item => item.classList.remove('active'));
+          link.classList.add('active');
+          body.classList.remove('nav-open');
+        });
+      });
+
+      quickButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          quickButtons.forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          state.quickMode = button.dataset.quick;
+          state.seed += 1;
+          renderDashboard();
+        });
+      });
+
+      [dateRange, customerSegment, userCohort, region].forEach(el => {
+        el.addEventListener('change', () => {
+          state.seed += 1;
+          renderDashboard();
+        });
+      });
+
+      refreshButton.addEventListener('click', () => {
+        state.seed += 7;
+        renderDashboard(true);
+      });
+
+      panicButton.addEventListener('click', () => {
+        state.quickMode = 'drama';
+        quickButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.quick === 'drama'));
+        state.seed += 11;
+        renderDashboard(true);
+      });
+
+      exportButton.addEventListener('click', () => {
+        const data = generateDashboardData();
+        const payload = {
+          company: 'Michael Scott Paper Company',
+          filters: getFilterLabels(),
+          exportedAt: new Date().toISOString(),
+          summary: {
+            engagement: data.engagementCards.map(({ title, value }) => ({ title, value })),
+            parody: data.parodyCards.map(({ title, value }) => ({ title, value }))
+          }
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'michael-scott-paper-company-dashboard-export.json';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      const charts = {};
+      let chartsReady = false;
+
+      const baseLabels = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
+
+      function pseudo(index, seed) {
+        const x = Math.sin(index * 12.9898 + seed * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      function clamp(num, min, max) {
+        return Math.min(max, Math.max(min, num));
+      }
+
+      function formatPercent(value) {
+        return `${Math.round(value)}%`;
+      }
+
+      function formatDuration(minutes) {
+        return `${minutes.toFixed(1)} min`;
+      }
+
+      function getFilterLabels() {
+        return {
+          date: dateRange.options[dateRange.selectedIndex].text,
+          segment: customerSegment.options[customerSegment.selectedIndex].text,
+          cohort: userCohort.options[userCohort.selectedIndex].text,
+          region: region.options[region.selectedIndex].text
+        };
+      }
+
+      function getAdjusters() {
+        const days = Number(dateRange.value);
+        const segmentMap = {
+          'office-managers': { engagement: -2, retention: 3, drama: 4, adoption: -3 },
+          'mid-market': { engagement: 2, retention: 1, drama: 1, adoption: 2 },
+          'enterprise': { engagement: 5, retention: 4, drama: -1, adoption: 6 },
+          'chaotic': { engagement: 1, retention: -6, drama: 11, adoption: -2 }
+        };
+
+        const cohortMap = {
+          'new': { engagement: -5, ttv: 2.1, activation: -6, comms: 4, drama: 2 },
+          'power': { engagement: 8, ttv: -1.1, activation: 5, comms: 1, drama: -2 },
+          'skeptical': { engagement: -1, ttv: 0.7, activation: -2, comms: -3, drama: 3 },
+          'legacy': { engagement: 2, ttv: -0.4, activation: 2, comms: -1, drama: 1 }
+        };
+
+        const regionMap = {
+          'all': { printers: 0, hoarding: 0, risk: 0, morale: 0 },
+          'scranton': { printers: 3, hoarding: 6, risk: 2, morale: 1 },
+          'utica': { printers: 6, hoarding: -1, risk: 4, morale: -1 },
+          'northeast': { printers: 2, hoarding: 10, risk: 1, morale: -2 },
+          'remote': { printers: 8, hoarding: 2, risk: 5, morale: -3 }
+        };
+
+        const quickMap = {
+          balanced: { engagement: 0, retention: 0, comms: 0, drama: 0 },
+          growth: { engagement: 6, retention: -2, comms: 3, drama: 2 },
+          retention: { engagement: -1, retention: 7, comms: 2, drama: -1 },
+          drama: { engagement: 0, retention: -4, comms: -1, drama: 12 }
+        };
+
+        return {
+          days,
+          ...segmentMap[customerSegment.value],
+          ...cohortMap[userCohort.value],
+          ...regionMap[region.value],
+          quick: quickMap[state.quickMode]
+        };
+      }
+
+      function generateDashboardData() {
+        const f = getAdjusters();
+        const seed = state.seed + Number(dateRange.value);
+
+        const baseEngagement = 68 + f.engagement + f.quick.engagement;
+        const retentionLift = 79 + f.retention + f.quick.retention;
+        const dramaLoad = 28 + f.drama + f.quick.drama + f.printers;
+        const commsLift = 34 + f.comms + f.quick.comms;
+        const daysFactor = f.days === 30 ? 2 : f.days === 180 ? -2 : f.days === 365 ? -4 : 0;
+
+        const engagementCards = [
+          {
+            title: 'DAU / MAU ratio',
+            value: `${clamp(baseEngagement + daysFactor + pseudo(1, seed) * 6, 41, 93).toFixed(0)}%`,
+            delta: `${(pseudo(2, seed) * 8 - 1).toFixed(1)}%`,
+            positive: true,
+            accent: 'var(--color-primary)',
+            badge: 'DAU',
+            microcopy: 'Healthy daily paper checking behavior.'
+          },
+          {
+            title: 'Average session duration',
+            value: formatDuration(clamp(7.2 + f.engagement * 0.08 - f.ttv * 0.03 + pseudo(3, seed) * 1.4, 4.2, 11.8)),
+            delta: `${(pseudo(4, seed) * 1.9 + 0.2).toFixed(1)}m`,
+            positive: true,
+            accent: 'var(--color-blue)',
+            badge: 'AVG',
+            microcopy: 'Users spend extra time comparing stapler history.'
+          },
+          {
+            title: 'Feature adoption rate',
+            value: formatPercent(clamp(63 + f.adoption + f.quick.engagement + pseudo(5, seed) * 8, 40, 97)),
+            delta: `${(pseudo(6, seed) * 7 - 1).toFixed(1)}%`,
+            positive: true,
+            accent: 'var(--color-purple)',
+            badge: 'NEW',
+            microcopy: 'Bulk toner alerts remain oddly beloved.'
+          },
+          {
+            title: 'Login frequency',
+            value: `${clamp(9 + f.engagement * 0.08 + pseudo(7, seed) * 3.2, 4, 16).toFixed(1)} /wk`,
+            delta: `${(pseudo(8, seed) * 2.2 - 0.4).toFixed(1)}/wk`,
+            positive: true,
+            accent: 'var(--color-success)',
+            badge: 'WK',
+            microcopy: 'Recurring visits fueled by low-grade copier suspicion.'
+          },
+          {
+            title: 'Email open rate',
+            value: formatPercent(clamp(48 + commsLift * 0.6 + pseudo(9, seed) * 7, 29, 82)),
+            delta: `${(pseudo(10, seed) * 6 - 2).toFixed(1)}%`,
+            positive: pseudo(10, seed) > 0.28,
+            accent: 'var(--color-gold)',
+            badge: 'CRM',
+            microcopy: 'Subject line “urgent paper truth” performed too well.'
+          }
+        ];
+
+        const activation = clamp(69 + f.activation + f.quick.engagement + pseudo(11, seed) * 8, 48, 92);
+        const ttv = clamp(6.7 + f.ttv + (100 - activation) * 0.015 + pseudo(12, seed), 3.8, 10.9);
+        const milestone = clamp(64 + f.engagement * 0.35 + f.quick.retention + pseudo(13, seed) * 7, 42, 90);
+        const supportTickets = clamp(16 + dramaLoad * 0.38 + pseudo(14, seed) * 4, 11, 36);
+        const engagementScore = clamp(retentionLift + baseEngagement * 0.08 + pseudo(15, seed) * 3, 58, 94);
+        const atRisk = Math.round(clamp(9 + dramaLoad * 0.25 - f.retention * 0.18 + pseudo(16, seed) * 5, 4, 27));
+        const drop = clamp(-6 - dramaLoad * 0.16 + f.quick.retention * 0.3 - pseudo(17, seed) * 4, -19, 2);
+
+        const parodyCards = [
+          {
+            title: 'Paper Panic Index',
+            value: `${Math.round(clamp(54 + dramaLoad + pseudo(18, seed) * 8, 32, 98))}/100`,
+            delta: `${(pseudo(19, seed) * 9 - 1).toFixed(1)} pts`,
+            positive: false,
+            accent: 'var(--color-error)',
+            badge: 'PPI',
+            microcopy: 'Above 80 means someone emailed in all caps.'
+          },
+          {
+            title: 'Sheets Saved This Quarter',
+            value: `${Math.round(clamp(42000 + f.retention * 310 + pseudo(20, seed) * 6000, 22000, 76000)).toLocaleString()}`,
+            delta: `${Math.round(pseudo(21, seed) * 3200 + 600).toLocaleString()}`,
+            positive: true,
+            accent: 'var(--color-success)',
+            badge: 'QTR',
+            microcopy: 'Saved mostly by not printing inspirational agendas.'
+          },
+          {
+            title: 'Toner Crisis Probability',
+            value: formatPercent(clamp(18 + f.printers * 3.2 + f.quick.drama + pseudo(22, seed) * 11, 9, 88)),
+            delta: `${(pseudo(23, seed) * 7 + 0.9).toFixed(1)}%`,
+            positive: false,
+            accent: 'var(--color-warning)',
+            badge: 'RISK',
+            microcopy: 'Remote offices remain one cartridge from chaos.'
+          },
+          {
+            title: 'Printer Jam Frequency',
+            value: `${clamp(3.2 + f.printers * 0.25 + pseudo(24, seed) * 1.8, 1.1, 9.6).toFixed(1)} /day`,
+            delta: `${(pseudo(25, seed) * 1.6 + 0.2).toFixed(1)}/day`,
+            positive: false,
+            accent: 'var(--color-orange)',
+            badge: 'JAM',
+            microcopy: 'Printer 4 contributes emotionally and mechanically.'
+          },
+          {
+            title: 'Stapler Attachment Rate',
+            value: formatPercent(clamp(45 + f.engagement * 0.45 + pseudo(26, seed) * 12, 29, 96)),
+            delta: `${(pseudo(27, seed) * 8 - 1).toFixed(1)}%`,
+            positive: true,
+            accent: 'var(--color-blue)',
+            badge: 'CLIP',
+            microcopy: 'High attachment correlates with office territoriality.'
+          },
+          {
+            title: 'Envelopes Lost in Transit',
+            value: `${Math.round(clamp(11 + dramaLoad * 0.22 + pseudo(28, seed) * 7, 3, 31))}`,
+            delta: `${(pseudo(29, seed) * 3.8 - 0.4).toFixed(1)}`,
+            positive: false,
+            accent: 'var(--color-purple)',
+            badge: 'MAIL',
+            microcopy: 'Three were last seen near the annex.'
+          },
+          {
+            title: 'Regional Paper Hoarding Score',
+            value: `${Math.round(clamp(38 + f.hoarding + pseudo(30, seed) * 18, 21, 97))}/100`,
+            delta: `${(pseudo(31, seed) * 8 + 0.5).toFixed(1)} pts`,
+            positive: false,
+            accent: 'var(--color-gold)',
+            badge: 'STK',
+            microcopy: 'Northeast branches still hiding premium card stock.'
+          },
+          {
+            title: 'Office Drama per Ream',
+            value: `${clamp(1.9 + dramaLoad * 0.05 + pseudo(32, seed) * 1.2, 1.1, 6.4).toFixed(1)}`,
+            delta: `${(pseudo(33, seed) * 0.9 + 0.1).toFixed(1)}`,
+            positive: false,
+            accent: 'var(--color-error)',
+            badge: 'ODR',
+            microcopy: 'A scientifically unserious but spiritually accurate ratio.'
+          },
+          {
+            title: 'Assistant to the Regional Manager Satisfaction Score',
+            value: `${Math.round(clamp(61 + f.retention * 0.6 - f.quick.drama + pseudo(34, seed) * 10, 34, 96))}%`,
+            delta: `${(pseudo(35, seed) * 6 - 1).toFixed(1)}%`,
+            positive: pseudo(35, seed) > 0.25,
+            accent: 'var(--color-primary)',
+            badge: 'ARM',
+            microcopy: 'Interpretation depends heavily on title semantics.'
+          },
+          {
+            title: 'Threat Level: Overdue Purchase Order',
+            value: `${Math.round(clamp(52 + dramaLoad + pseudo(36, seed) * 10, 29, 99))}/100`,
+            delta: `${(pseudo(37, seed) * 7 + 0.6).toFixed(1)} pts`,
+            positive: false,
+            accent: 'var(--color-warning)',
+            badge: 'TLO',
+            microcopy: 'Current strategy: intense follow-up and strategic sighing.'
+          }
+        ];
+
+        const journeySeries = {
+          labels: baseLabels,
+          activation: baseLabels.map((_, i) => clamp(activation - 10 + i * 1.6 + pseudo(40 + i, seed) * 4, 44, 95)),
+          timeToValue: baseLabels.map((_, i) => clamp(ttv + (pseudo(50 + i, seed) - 0.45) * 1.6, 3.5, 11.5)),
+          milestone: baseLabels.map((_, i) => clamp(milestone - 7 + i * 1.3 + pseudo(60 + i, seed) * 4, 39, 91))
+        };
+
+        const commsSeries = {
+          labels: baseLabels,
+          email: baseLabels.map((_, i) => clamp(engagementCards[4].value.replace('%', '') * 1 - 6 + i * 1.1 + pseudo(70 + i, seed) * 4, 30, 88)),
+          ctr: baseLabels.map((_, i) => clamp(9 + f.comms * 0.18 + i * 0.32 + pseudo(80 + i, seed) * 1.2, 4.5, 18)),
+          tickets: baseLabels.map((_, i) => clamp(supportTickets - 5 + i * 0.8 + pseudo(90 + i, seed) * 2.5, 8, 38))
+        };
+
+        const copierThreat = {
+          labels: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+          values: Array.from({ length: 10 }, (_, i) =>
+            clamp(12 + Math.sin(i / 1.7) * 11 + dramaLoad * 0.45 + pseudo(100 + i, seed) * 8, 4, 52)
+          )
+        };
+
+        const retentionSeries = {
+          labels: baseLabels,
+          engagement: baseLabels.map((_, i) => clamp(engagementScore - 7 + i * 0.8 + pseudo(110 + i, seed) * 2.6, 57, 96)),
+          risk: baseLabels.map((_, i) => clamp(atRisk + (pseudo(120 + i, seed) - 0.35) * 5, 3, 27)),
+          activityDrop: baseLabels.map((_, i) => clamp(Math.abs(drop) - 2 + pseudo(130 + i, seed) * 3, 1, 22))
+        };
+
+        const departments = ['Finance', 'HR', 'Sales', 'Ops', 'Admin', 'Procurement', 'IT', 'Facilities'];
+        const notes = [
+          'Conference room paper theft suspected.',
+          'Requested a custom dashboard just for envelopes.',
+          'This department printed a memo about printing too many memos.',
+          'Still opening tickets titled “printer weird again”.',
+          'Morale improved after surprise legal-pad shipment.',
+          'Asked whether toner can be “more premium”.'
+        ];
+
+        const accounts = [
+          'Dunder Mifflin Regional Ops',
+          'Prestige Worldwide Procurement',
+          'Sabre Office Supply Group',
+          'Athlead Print Logistics',
+          'WUPHF Facilities Collective',
+          'Threat Level Midnight Studios'
+        ].map((name, i) => {
+          const riskRaw = clamp(atRisk + i * 1.7 + pseudo(140 + i, seed) * 6 - 4, 2, 31);
+          return {
+            name,
+            segment: ['Mid-market', 'Enterprise', 'SMB', 'Operations'][i % 4],
+            engagement: Math.round(clamp(engagementScore - i * 3 + pseudo(150 + i, seed) * 7, 51, 95)),
+            risk: riskRaw,
+            recent: `${(clamp(drop - i * 0.6 + pseudo(160 + i, seed) * 3, -23, 4)).toFixed(1)}%`,
+            dept: departments[(i + Math.floor(seed)) % departments.length],
+            note: notes[(i + Math.floor(seed * 1.3)) % notes.length]
+          };
+        });
+
+        const oddities = {
+          theft: Math.round(clamp(1 + f.quick.drama * 0.18 + pseudo(170, seed) * 4, 1, 7)),
+          dramaticDept: departments[Math.floor(pseudo(171, seed) * departments.length)],
+          wastefulDept: departments[Math.floor(pseudo(172, seed) * departments.length)],
+          suspense: Math.round(clamp(58 + dramaLoad + pseudo(173, seed) * 7, 35, 97)),
+          morale: clamp(8.7 - f.quick.drama * 0.08 + f.morale * 0.1 + pseudo(174, seed) * 0.7, 5.2, 9.6),
+          memo: departments[Math.floor(pseudo(175, seed) * departments.length)]
+        };
+
+        return {
+          engagementCards,
+          parodyCards,
+          journeySeries,
+          commsSeries,
+          copierThreat,
+          retentionSeries,
+          accounts,
+          oddities,
+          summary: {
+            activation,
+            ttv,
+            milestone,
+            engagementScore,
+            atRisk,
+            drop
+          }
+        };
+      }
+
+      function renderCards(target, cards) {
+        target.innerHTML = cards.map(card => {
+          const positive = card.positive;
+          const deltaColor = positive ? 'var(--color-success)' : 'var(--color-error)';
+          const arrow = positive ? '↗' : '↘';
+          return `
+            <article class="kpi-card panel tooltip" data-tip="${card.microcopy.replace(/"/g, '&quot;')}" style="--accent:${card.accent}; --delta-color:${deltaColor};">
+              <div class="kpi-top">
+                <div>
+                  <div class="kpi-label">KPI</div>
+                  <div class="kpi-title">${card.title}</div>
+                </div>
+                <div class="kpi-badge">${card.badge}</div>
+              </div>
+              <div class="kpi-value">${card.value}</div>
+              <div class="kpi-foot">
+                <div class="delta">
+                  <span class="arrow">${arrow}</span>
+                  <span>${card.delta} vs prior period</span>
+                </div>
+                <div class="microcopy">${card.microcopy}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderTable(accounts) {
+        retentionTableBody.innerHTML = accounts.map(account => {
+          const riskClass = account.risk < 11 ? 'risk-low' : account.risk < 19 ? 'risk-med' : 'risk-high';
+          const riskLabel = account.risk < 11 ? 'Low concern' : account.risk < 19 ? 'Watch closely' : 'Needs intervention';
+          return `
+            <tr>
+              <td class="company-cell">
+                <strong>${account.name}</strong>
+                <small>Customer success owner: deeply optimistic</small>
+              </td>
+              <td><span class="dept-pill">${account.segment}</span></td>
+              <td class="table-number">${account.engagement}</td>
+              <td><span class="risk-tag ${riskClass}">${riskLabel}</span><small class="subtle">${account.risk.toFixed(0)} risk pts</small></td>
+              <td class="table-number">${account.recent}</td>
+              <td>${account.dept}</td>
+              <td>${account.note}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function setTextContent(data) {
+        const labels = getFilterLabels();
+        appliedFiltersText.textContent = `Showing ${labels.segment} · ${labels.cohort} · ${labels.date}`;
+        lastUpdated.textContent = `Last updated: ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        headerSubline.textContent = `${labels.region} · ${labels.date} · Supply chain stability: somehow okay · Morale remains highly presentational`;
+        statusChipText.textContent = state.quickMode === 'drama'
+          ? 'Threat level: assertively concerning'
+          : state.quickMode === 'retention'
+          ? 'Threat level: proactively supportive'
+          : state.quickMode === 'growth'
+          ? 'Threat level: ambitiously loud'
+          : 'Threat level: monitored confidence';
+
+        theftStat.textContent = `${data.oddities.theft} credible incidents`;
+        dramaticDept.textContent = data.oddities.dramaticDept;
+        wastefulDept.textContent = data.oddities.wastefulDept;
+        officeSuspenseValue.textContent = `${data.oddities.suspense}%`;
+        moraleValue.textContent = `${data.oddities.morale.toFixed(1)}/10`;
+        memoDept.textContent = data.oddities.memo;
+        threatNarrative.textContent =
+          data.oddities.suspense > 80
+            ? 'Current situation: high urgency with suspiciously formal Slack messages.'
+            : data.oddities.suspense > 66
+            ? 'Current situation: medium-high urgency with elevated hallway whispering.'
+            : 'Current situation: manageable concern with pockets of unnecessary confidence.';
+
+        threatMeter.style.width = `${data.oddities.suspense}%`;
+
+        activationStat.textContent = `${Math.round(data.summary.activation)}%`;
+        ttvStat.textContent = `${data.summary.ttv.toFixed(1)} days`;
+        milestoneStat.textContent = `${Math.round(data.summary.milestone)}%`;
+        engagementScoreStat.textContent = `${Math.round(data.summary.engagementScore)}`;
+        atRiskStat.textContent = `${data.summary.atRisk}`;
+        dropStat.textContent = `${data.summary.drop.toFixed(1)}%`;
+      }
+
+      function getCss(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function commonChartOptions() {
+        const text = getCss('--color-text-muted');
+        const grid = 'color-mix(in oklab, ' + getCss('--color-text') + ' 10%, transparent)';
+        return {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 500 },
+          plugins: {
+            legend: {
+              labels: {
+                color: text,
+                usePointStyle: true,
+                boxWidth: 10,
+                boxHeight: 10,
+                padding: 16,
+                font: { family: 'Satoshi, Inter, sans-serif', size: 12, weight: '700' }
+              }
+            },
+            tooltip: {
+              backgroundColor: getCss('--color-surface-2'),
+              titleColor: getCss('--color-text'),
+              bodyColor: getCss('--color-text-muted'),
+              borderColor: getCss('--color-border'),
+              borderWidth: 1,
+              padding: 12,
+              titleFont: { family: 'Satoshi, Inter, sans-serif', weight: '800' },
+              bodyFont: { family: 'Satoshi, Inter, sans-serif', weight: '500' }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'transparent' },
+              ticks: {
+                color: text,
+                font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+              }
+            },
+            y: {
+              grid: { color: grid },
+              border: { display: false },
+              ticks: {
+                color: text,
+                font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+              }
+            }
+          }
+        };
+      }
+
+      function initCharts() {
+        const journeyCtx = document.getElementById('journeyChart');
+        const commsCtx = document.getElementById('commsChart');
+        const copierCtx = document.getElementById('copierThreatChart');
+        const retentionCtx = document.getElementById('retentionChart');
+
+        charts.journey = new Chart(journeyCtx, {
+          type: 'line',
+          data: { labels: [], datasets: [] },
+          options: commonChartOptions()
+        });
+
+        charts.comms = new Chart(commsCtx, {
+          type: 'line',
+          data: { labels: [], datasets: [] },
+          options: commonChartOptions()
+        });
+
+        charts.copier = new Chart(copierCtx, {
+          type: 'bar',
+          data: { labels: [], datasets: [] },
+          options: {
+            ...commonChartOptions(),
+            plugins: {
+              ...commonChartOptions().plugins,
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: getCss('--color-text-muted'),
+                  font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+                }
+              },
+              y: {
+                grid: { color: 'color-mix(in oklab, ' + getCss('--color-text') + ' 10%, transparent)' },
+                border: { display: false },
+                ticks: {
+                  color: getCss('--color-text-muted'),
+                  font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+                }
+              }
+            }
+          }
+        });
+
+        charts.retention = new Chart(retentionCtx, {
+          type: 'line',
+          data: { labels: [], datasets: [] },
+          options: commonChartOptions()
+        });
+
+        chartsReady = true;
+      }
+
+      function updateCharts() {
+        const data = generateDashboardData();
+        const textMuted = getCss('--color-text-muted');
+        const border = getCss('--color-border');
+        const common = commonChartOptions();
+
+        charts.journey.options = common;
+        charts.journey.data = {
+          labels: data.journeySeries.labels,
+          datasets: [
+            {
+              label: 'Activation rate',
+              data: data.journeySeries.activation,
+              borderColor: getCss('--color-primary'),
+              backgroundColor: 'transparent',
+              tension: 0.36,
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 4
+            },
+            {
+              label: 'Time-to-value (days)',
+              data: data.journeySeries.timeToValue,
+              borderColor: getCss('--color-gold'),
+              backgroundColor: 'transparent',
+              tension: 0.36,
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              yAxisID: 'y1'
+            },
+            {
+              label: 'Milestone completion',
+              data: data.journeySeries.milestone,
+              borderColor: getCss('--color-blue'),
+              backgroundColor: 'transparent',
+              tension: 0.36,
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 4
+            }
+          ]
+        };
+        charts.journey.options.scales.y = {
+          ...charts.journey.options.scales.y,
+          suggestedMin: 0,
+          suggestedMax: 100
+        };
+        charts.journey.options.scales.y1 = {
+          position: 'right',
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            color: textMuted,
+            font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+          }
+        };
+        charts.journey.update();
+
+        charts.comms.options = common;
+        charts.comms.data = {
+          labels: data.commsSeries.labels,
+          datasets: [
+            {
+              label: 'Email open rate',
+              data: data.commsSeries.email,
+              borderColor: getCss('--color-primary'),
+              backgroundColor: 'transparent',
+              tension: 0.34,
+              borderWidth: 3,
+              pointRadius: 0
+            },
+            {
+              label: 'In-app message CTR',
+              data: data.commsSeries.ctr,
+              borderColor: getCss('--color-purple'),
+              backgroundColor: 'transparent',
+              tension: 0.34,
+              borderWidth: 3,
+              pointRadius: 0,
+              yAxisID: 'y1'
+            },
+            {
+              label: 'Support ticket trends',
+              data: data.commsSeries.tickets,
+              borderColor: getCss('--color-error'),
+              backgroundColor: 'transparent',
+              tension: 0.34,
+              borderWidth: 3,
+              pointRadius: 0,
+              yAxisID: 'y2'
+            }
+          ]
+        };
+        charts.comms.options.scales.y = {
+          ...charts.comms.options.scales.y,
+          suggestedMin: 0,
+          suggestedMax: 100
+        };
+        charts.comms.options.scales.y1 = {
+          position: 'right',
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            color: textMuted,
+            font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+          }
+        };
+        charts.comms.options.scales.y2 = {
+          display: false
+        };
+        charts.comms.update();
+
+        charts.copier.options.plugins.tooltip.backgroundColor = getCss('--color-surface-2');
+        charts.copier.options.plugins.tooltip.titleColor = getCss('--color-text');
+        charts.copier.options.plugins.tooltip.bodyColor = textMuted;
+        charts.copier.options.plugins.tooltip.borderColor = border;
+        charts.copier.options.scales.x.ticks.color = textMuted;
+        charts.copier.options.scales.y.ticks.color = textMuted;
+        charts.copier.data = {
+          labels: data.copierThreat.labels,
+          datasets: [{
+            data: data.copierThreat.values,
+            backgroundColor: data.copierThreat.values.map((_, i) => i === 4 || i === 7
+              ? getCss('--color-error')
+              : getCss('--color-orange')),
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        };
+        charts.copier.update();
+
+        charts.retention.options = common;
+        charts.retention.data = {
+          labels: data.retentionSeries.labels,
+          datasets: [
+            {
+              label: 'Engagement score',
+              data: data.retentionSeries.engagement,
+              borderColor: getCss('--color-success'),
+              backgroundColor: 'transparent',
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 0
+            },
+            {
+              label: 'At-risk accounts',
+              data: data.retentionSeries.risk,
+              borderColor: getCss('--color-warning'),
+              backgroundColor: 'transparent',
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 0,
+              yAxisID: 'y1'
+            },
+            {
+              label: 'Recent activity drop',
+              data: data.retentionSeries.activityDrop,
+              borderColor: getCss('--color-error'),
+              backgroundColor: 'transparent',
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 0,
+              yAxisID: 'y1'
+            }
+          ]
+        };
+        charts.retention.options.scales.y = {
+          ...charts.retention.options.scales.y,
+          suggestedMin: 40,
+          suggestedMax: 100
+        };
+        charts.retention.options.scales.y1 = {
+          position: 'right',
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            color: textMuted,
+            font: { family: 'Satoshi, Inter, sans-serif', size: 11, weight: '700' }
+          }
+        };
+        charts.retention.update();
+      }
+
+      function renderDashboard(withFlash = false) {
+        const data = generateDashboardData();
+        renderCards(engagementGrid, data.engagementCards);
+        renderCards(parodyGrid, data.parodyCards);
+        renderTable(data.accounts);
+        setTextContent(data);
+        if (chartsReady) {
+          updateCharts();
+        }
+
+        if (withFlash) {
+          refreshButton.animate(
+            [
+              { transform: 'rotate(0deg)' },
+              { transform: 'rotate(160deg)' },
+              { transform: 'rotate(360deg)' }
+            ],
+            { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+          );
+        }
+      }
+
+      initCharts();
+      renderDashboard();
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 860) {
+          body.classList.remove('nav-open');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
